@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 9,
+  "operations": [
+    {
+      "operationId": "resource.add",
+      "operationVersion": 1,
+      "params": {
+        "bookPath": "EPUB/package.opf",
+        "revisionId": "initial",
+        "resourceSha256": "3807c6e32c32a2166593f9ebde7924972713a789ef471b7247dc967b7fbd0bb4",
+        "targetPath": "EPUB/images/图&1.png",
+        "itemId": "plate-1",
+        "mediaType": "image/png",
+        "payloadSha256": "6c54d5b23a761aa92da26a45323650a806dee032e1670974e7d48bb0d3c2832a",
+        "payloadBase64": "iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAIAAAB7QOjdAAAADUlEQVR4nGP4zwAE/wEHAAH/4iOeWQAAAABJRU5ErkJggg=="
+      }
+    },
+    {
+      "operationId": "metadata.set",
+      "operationVersion": 2,
+      "params": {
+        "bookPath": "EPUB/package.opf",
+        "revisionId": "initial",
+        "resourceSha256": "3807c6e32c32a2166593f9ebde7924972713a789ef471b7247dc967b7fbd0bb4",
+        "namespace": "http://purl.org/dc/elements/1.1/",
+        "localName": "title",
+        "id": "title",
+        "expectedOldValue": "最小制书示例 & Unicode",
+        "newValue": "卷一 & 图"
+      }
+    }
+  ]
+}

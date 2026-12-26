@@ -626,6 +626,100 @@ no-op、ABNF 未注册/祖父语言正控与非法语法反例、有效闰日及
 受影响普通/focused race 后依序全仓普通→race→vet，固定树独立审查与父验收。
 Mac、断电、磁盘满和完整 M1/F3 不随 B3 自动变为通过。
 
+### 2.13 B5 资源新增与清单角色（P0 草案）
+
+**2026-12-26 设计稿，未冻结、未实现。** [#48](https://github.com/LeviTK/Kepub/issues/48) 的目标是让新文件和 OPF 清单在同一次审阅中出现，失败时两者都不进入已接受版本。下列版本号、操作、预算和错误是提案，不能据此注册 `available`。准入状态和分工见 [B5 计划](B5_RESOURCE_PLAN.md)。
+
+#### 范围与版本
+
+| 增量 | 拟议接口 | 允许组合 |
+| --- | --- | --- |
+| P1，B5.1 + B5.3 | schema 9，`resource.add` v1。新增本地 PNG/JPEG 字节、必要父目录和对应的普通 manifest item | 1–256 项，至少一次新增；可混入 `metadata.set` v1/v2 和 `content.text.set` v1。文本只能选冻结基线中已存在的节点 |
+| P2，B5.2 | schema 10，`manifest.role.set` v1。给已接受的 item 指定或切换 `nav`、`cover-image` | 1–2 项，每种角色至多一次，不混用其他操作。新图先经 P1 接受，才可被 P2 选为封面；两次审阅各自独立 |
+
+P1 选择没有出版物 URL 语法的图片作为首批输入，不开放任意 MIME、XHTML、SVG、CSS、字体、脚本或远程资源。C1 后续可复用文件新增和库存推导，但章节、spine、引用和属性须另定版本；C2 生成导航，E3 负责封面页、图题和替代文本。若 E3 要求一次提交图、角色和页面，须另定组合契约，不能连续执行两份计划冒充原子操作。
+
+两批只面向可编辑、单 rootfile、OPF `package@version="3.0"` 的原生或导入工作区。多个 rootfile 的共享资源关系、加密、混淆、签名和 EPUB2 不在写入范围。既有只读、锁、审计、原书和 native 初始模板保护保持。无自动改名、覆盖、删除、改时间或修书。独立旧操作仍按原 schema；1–8 的 wire、摘要、旧历史、资格及预算不变。
+
+**入口和规范编码。** 复用 `plan --workspace DIR --operations FILE --output PLAN`、`apply`、`task diff/status/reject/accept` 和 `workspace export`，不提供直接写命令。请求恰为 `{schemaVersion,operations}`，每项 `{operationId,operationVersion,params}`。按列出顺序用现有 Go typed JSON `digest`；数组保留请求顺序，字段名大小写精确，拒绝未知、重复、缺失、null、尾随值、非 UTF-8 和孤立代理。可选字段只在有值时出现。Plan 的 `schemaVersion` 和 Execution 的 `version` 对应 9 或 10，不含 proposal。`operationSetSha256` 核整个操作数组，`policySha256` 核下列相应字符串的 JSON 编码（含引号，不含换行，不再追加后缀）：
+
+```text
+kepub-resource-add-v1:accepted-baseline;inline-base64;leaf-images;final-inventory;reference-parser-v2;review-required;conformance-not-run
+kepub-manifest-role-v1:accepted-baseline;existing-items;explicit-switch;reference-parser-v2;review-required;conformance-not-run
+```
+
+拟议能力均为 v1、`bounded_edit`、`mutatesPublication:true`，无独立 command、网络、GUI 或模型依赖；`inputSchema` 为下述 params 对象，禁止额外属性。成功只产生待审候选，`reviewRequired:true`、`conformance:"not_run"`。不改 `publication.inspect`、`workspace.metadata.inspect` 或旧操作的 shape。
+
+#### 输入如何冻结
+
+P1 从现有 `workspace metadata --workspace DIR --json` 取得 `rootfile`、`revisionId` 和 OPF 的 `resourceSha256`。新增操作的 params 按下表从上到下编码，全部为必填字符串。每次显式使用都核绑定，重复使用已解析 OPF 也不例外。
+
+| 字段 | 含义 |
+| --- | --- |
+| `bookPath`, `revisionId`, `resourceSha256` | 精确的选定 OPF BookPath、本次 accepted ID、OPF 原物理字节 SHA-256。不是新文件的路径或摘要 |
+| `targetPath`, `itemId`, `mediaType` | 新文件的容器路径、新 item 的 XML 标识符、精确 `image/png` 或 `image/jpeg`。没有可由调用者另填的 href 或 properties |
+| `payloadSha256`, `payloadBase64` | 原始图片字节 SHA-256、非空 RFC 4648 标准 Base64。所有 SHA-256 为 64 位小写十六进制。解码再编码须逐字符相同；拒绝换行、URL 字母表、缺失必要填充和非零尾位 |
+
+首版选择内联：调用者将已获授权的字节写入请求，Kepub 只按既有有界普通文件入口读取请求，不解析本机源路径、data URL 或远端 URL。计划报告、内部计划、意图与执行记录含完整输入，属于含书籍内容的文件，不可当作公开日志。原请求变更或删除不影响 Apply、恢复和历史；每次重推重新核 payload、OPF 及计划自身的真实 `BaseRevision`。计划文件可携带内容，终端摘要和差异只展示路径、类型、大小和摘要，不打印 Base64；机器 Plan/Execution 中的完整操作保持可核验。
+
+相比之下，工作区私有不可变输入资产可减少多份 JSON 复制并容纳更大的图片，但需要另定资产发布、孤立对象回收、旧计划存活期、备份迁移和崩溃恢复。首版不引入这种存储，不把超限自动改成路径引用。24 MiB 原始字节仅 Base64 就占 32 MiB，尚未计字段；不能承诺支持任意 24 MiB 图片。
+
+#### 从冻结输入推导唯一的最终出版物
+
+1. **先验证基线。** 选唯一直接 OPF manifest；包、清单、item、命名空间、参与判断的 `version/id/xml:id/href/media-type/properties`、前缀、基准和依赖须能确定。生效属性按 expanded name 和 decoded 值读取。沿 §2.12 区分显式、默认与未知；显式实体或数字引用可只读选择，不能据此修改其词法。无可证的物理插入点、实体生成的目标标签、依赖默认属性、无法解释的基准或前缀不写。不得把整个文档重新序列化。
+2. **合并路径。** `targetPath` 是未 URL 解码的 `BookPath`。依 [EPUB 3.3 §4.2.3](specs/epub-3.3/original/epub.html#sec-container-filenames) 检查每个新文件名和新目录名的 255 UTF-8 字节及禁用字符；同时沿用书内 4096 字节、128 组件。拒绝根 `mimetype`、`META-INF` 及其子树、包文件和这些名字的碰撞别名。对完整库存及所有新增路径逐级用 `bookpath.CollisionKey` 比较；只有同名同拼写的真实父目录可共享。文件充当父目录、同目标两次新增、未列入清单的已有文件、空目录占位、链接及特殊文件均不覆盖。大小写折叠只判冲突，不重写路径。
+3. **合并身份和 URL。** 新 `itemId` 满足 XML 1.0 NCName，按字面区分大小写；与整个 OPF 的身份集合及其他新增 ID 核唯一，含 metadata、spine、collection 等非 item 元素，同节点同值只计一次。禁止用新增 item 悄悄接管已失效的 IDREF、refines、清单目标或既有悬空链接。用 `bookpath.RelativeHref` 从 OPF 到新路径，按段转义后用 `ResolveReference` 反解一次，必须精确回到目标且无 query、空 query、fragment 或外部地址。已有 href 保留原拼写；比较解析结果及物理目标，百分号别名或只差 query 的同一路径不能再登记。字面 `%` 是文件名字节，不当作预编码。
+4. **生成可核字节。** 按新 `targetPath` 的 UTF-8 字节升序，在唯一 manifest 物理结束标签之前连续插入 `<item id="…" href="…" media-type="…"/>`，沿用 manifest 的 XML 前缀（有前缀时写 `<前缀:item`），无额外换行或缩进。属性值按 Go `xml.EscapeText` 转义一次，再用原编码写入。与 §2.12 的文本修改合并物理区间，一次计算净长度并拼接，重叠或重复目标拒绝。保留 BOM、声明、注释、原 item 次序、未知字段和一切目标外字节。重解析最终 OPF，核实际展开名、属性值、清单到文件的一一对应及 spine 不变，不只比字符串。
+5. **统一检查事实。** 在基线与完整最终库存上分别构建有界引用图，核所有新清单 URL、改变目标解析的旧边、最终身份与相关 URL/IDREF，不能只查改写过的值。P1 图片按验证过的无出版物链接媒体处理。P2 新选导航的全部链接、未改写 URL、外链和无 ID 节点也进入门禁；沿用结构编辑的协议拒绝、外链只分类不访问、本地文件及锚点唯一、IDREF 按字面分词规则。对新增路径或身份，基线已有指向该路径或该 OPF ID 的未解决引用即拒绝，不借新增变相修复。任何可能隐藏这些依赖的 blocked/partial 覆盖都阻断，按现有 `CertainIncoming` 的语法区分处理，不能因汇总 partial 一概拒绝已证明无关的媒体。仅在全部操作验证后统一放行，不按顺序修改基线。
+
+#### P2 只切换显式角色
+
+拟新增只读 `workspace manifest --workspace DIR --json`，能力 `workspace.manifest.inspect` v1，`read_only`，仅 `workspace` 必填，无 BOOK、rootfile 或候选选择。沿 `AcceptedSnapshot` 返回 `{workspaceId,revisionId,rootfile,resourceSha256,items,limitations}`，其中 hash 指 OPF；`items` 按文档顺序列 `{id,href,bookPath,mediaType,properties,exists,sha256?}`。`properties` 为生效字符串，缺失为空串；只有快照中存在的文件才带原字节 `sha256`，取自同一已验证树。查询不授予写权限。
+
+`manifest.role.set` 的 params 顺序为 `bookPath,revisionId,resourceSha256,role,previous?,next?`，前三项同 P1。每个端点恰为 `{itemId,targetPath,sha256}`，精确绑定现有 item 和资源。省略 previous 明确断言原来无该角色，省略 next 表示移除；只允许 `cover-image` 省略一端，不能两端都省。`nav` 必须给两端。同一端点仍逐次核旧状态、类型、来源和 hash；合法 no-op 不写任何字节。拒绝重复声明、同角色重复操作、旧持有者不符或多义，不猜第一个。
+
+- `nav` 始终恰好一个。目标是已存在的 `application/xhtml+xml`，按最终清单读取的导航须完整，唯一 `toc`、目标与锚点通过上述门禁。普通章节不能仅凭扩展名获选；不自动改正文、目录或 spine。
+- `cover-image` 为零或一个。规范允许矢量图，首版新增指定只选通过本节验证的 PNG/JPEG；不得由后缀推断。存在旧 `meta name="cover"` 时仅允许与最终唯一封面 ID 一致，不静默改旧元数据。无关的合法已有矢量封面不因普通资源新增而被改写。
+- 解析完整 properties 词表和前缀，按 XML 空白分词，语义别名计入唯一性；不能可靠展开或需改写非字面角色别名时拒绝。只写直接 item 的无命名空间 `properties`。端点已有空串或纯空白属性时按非法旧值拒绝，不视为属性缺失。现有属性修改须有可证物理区间，删除原角色词本身，其他词和空白原样保留；若只剩空白则删除从属性名至结束引号的整段及紧邻其前的一个分隔空白（CRLF 作为一个换行）。添加时在非空原值末尾追加一个 ASCII 空格和角色词；属性不存在时在 `/>` 或 `>` 前插入一个空格和 `properties="角色词"`。不改其他属性、引号或子元素。重解析核完整角色集合和目标媒体，不能通过删除整个 item 来切换。
+
+#### 预算与可观察失败
+
+| 阶段 | 判定与结果（稳定 code / exit） |
+| --- | --- |
+| 参数与记录 | 外部操作或计划文件原始字节超过 32 MiB 用 `INVALID_ARGUMENT/2`。非法请求、组合、重复目标、错误媒体、非规范 Base64、payload 摘要不符或旧值不符用 `INVALID_OPERATIONS/2`；计划形状错误 `INVALID_PLAN/2`。所有持久 JSON 各自按规范序列化含末尾 LF 核 32 MiB，超出 `WORKSPACE_JSON_LIMIT/1` |
+| 来源与冲突 | 合形的基线 revision/hash 或端点 hash 漂移、计划内容不符、接受时实际候选漂移 `INPUT_DRIFT/4`。已消费计划或活动任务冲突 `TASK_CONFLICT/4`。未知实体来源 `XML_ENTITY_UNRESOLVED/3`，默认来源、不可写物理区间或不支持的输入范围 `UNSUPPORTED_INPUT/3` |
+| 文件与库存 | 新路径语法或保留名 `UNSAFE_PATH/1`，长度/深度 `PATH_LIMIT/1`，库存别名、已存在或文件目录冲突 `ARCHIVE_COLLISION/1`。完整最终库存至多 20,000 项、累计路径 32 MiB、单文件 256 MiB、文件总量 2 GiB，超出 `ARCHIVE_LIMIT/1`。显式及隐式目录去重计入，所有净缩减先于增长计算 |
+| 内容 | 每份最终 XML 原始字节至多 8 MiB；沿用解码、实体、文本和每次整图的 `DefaultGraphLimits`。XML 大小和下述图片工作量超限 `RESOURCE_LIMIT/1`，图超限 `REFERENCE_LIMIT/1`，无可用的部分图。覆盖不足不能证明安全用 `UNSUPPORTED_INPUT/3`，已证无效依赖用 `INVALID_OPERATIONS/2` |
+| 生命周期 | 输出已存在 `OUTPUT_EXISTS/2`，恢复不能安全继续 `RECOVERY_REQUIRED/4`，真实 I/O `IO_ERROR/6`，取消 `CANCELLED/130`。正式检查缺依赖 `DEPENDENCY_UNAVAILABLE/3`、超时 `CHECKER_TIMEOUT/5`，检查不通过不推进 accepted 或发布正式文件 |
+
+**图片预算提案，待压力验证。** 每个新图片或 P2 新选封面先核格式和正尺寸，再做无溢出的像素乘积检查。拟每张最多 16,777,216 像素，每次推导累计最多 33,554,432 像素；相同字节不同目标分别计费。前者按每像素 8 字节展开约 128 MiB，后者控制多图总工作量，均不是 RSS 保证。逐图完整解码、释放像素，只保留来源字节及必要事实。只接受 Go 固定工具链 `image/png`、`image/jpeg` 可完整解码且格式和尺寸与声明、预读一致的静态图；PNG 排除 APNG 控制块，核结束块，JPEG 核帧结束，禁止尾随载荷。不转码、不改 EXIF，不宣称解码成功证明所有格式规范。预算边界需硬隔离实测后再冻结，不能暗加更低限额。
+
+#### 审阅、失败与恢复
+
+- Plan 保存完整规范操作和经排序去重的 `writeSet`，包括新目录、新文件及实际变化的旧文件。目录是 `directory` 条目，不是零字节文件；不为已存在的父目录出写入项。先核库存、输入和计划记录大小。Apply 在消费计划或发布 active 前重新派生并预检 checkpoint、启动、成功和标准中断记录；单个计划可存不代表执行记录可存。不得信任用户报告、内部计划或自洽摘要来跳过重推。
+- 仅在受控候选中创建缺失目录和文件，逐级无链接、原子不覆盖；已有编辑目标仍按旧字节绑定。按完整预期树与实际树核条目种类、大小、哈希及路径集合。`task diff` 显示目录和文件 `added`、实际变化的 OPF `modified`。`operations[]` 保留原索引，新增操作 `oldValue` 为空串，`plannedValue/newValue` 分别为计划/实测图片 SHA-256；角色操作两值为计划/实测持有者 ID，`oldValue` 为旧 ID，无持有者用空串。
+- 仅这两种新操作附 `manifest:{role?,items}`，`role` 仅 P2 有。P1 列新增项；P2 按 previous、next 顺序列端点，去重且略去未提供端。每项 `{planned,actual}` 分别按最终计划和实际候选列 `{id,href,bookPath,mediaType,properties,size,sha256}`，`href` 为 XML 解码值，`size` 为文件字节数。按绑定 ID 查实际 item，重新解析 href 并读取目标。目标丢失或不可判读时相应 `actual:null`；任一端点不可判读或角色多义时 `newValue:null` 并给 `unavailable`，不得回显计划值。安全漂移可查看及拒绝，不可接受。
+- 失败不让半本书可接受。写前持久化已验证 checkpoint 和执行意图；登记后中断只恢复，不重跑操作。回滚前核真实基线、执行归属及实际库存；只清理本次可证明拥有的新增文件、空目录和临时项。无法区分外来文件或同名替换时保留现场与日志并阻断，不能整树删除。既有持久 restore/settlement 决定按原次序完成，不能因取消丢决定。故障注入不等于断电验证。
+- 差异、接受、拒绝、结算、历史状态、恢复和重开均从计划自己的真实 revision、OPF 和内联内容重推，不以当前 accepted 替代旧基线。拒绝不推进版本；接受与正式导出分别使用固定 EPUBCheck 5.3.0。导出仅取 accepted，独立核完整 ZIP 库存及非目标字节。草稿、跳过、缺工具均不算正式通过。
+
+#### 公开向量与准入条件
+
+用[原生定义](examples/newbook-v1.json)的 template 1、`initial` 为输入；[混合请求](examples/b5-resource-add-v1.draft.json)仅供设计验证，当前 CLI 不支持。预期将标题改为 `卷一 &amp; 图`，在 `</manifest>` 前加入下列字面串，并新增目录 `EPUB/images` 和一张 70 字节的 2×1 红蓝 PNG。其余条目逐字节保持，含 spine、nav 和所有章节。
+
+```xml
+<item id="plate-1" href="images/%E5%9B%BE&amp;1.png" media-type="image/png"/>
+```
+
+| 独立期望 | SHA-256（树按 `kepub-tree-v1`，不是 ZIP 文件摘要） |
+| --- | --- |
+| 基线 12 项 | `8a9a2d80d766d1c8955982682f38720a3d02c8de1ba2ed277a95977aea441e1c` |
+| schema 9 / 10 policy | `b99936c0def8bb6aaff7eec28720c45c289686f93485b1bb0e67773ae1163bf5` / `5b9c00f162d3d09d88d4156300bbd8f0ffc60a56a46698a7ff0881f9b49ce210` |
+| 新增在前 / 标题在前的操作数组 | `88cafb98cb444e083ff913837ae538b5e09b5dfa2be2c2e2a2e9f286610b3279` / `ec9c62be00ace42c6e13056c0dd99a5b6dea801628903f33328750fa789ee875` |
+| 两序同一 OPF（1318 字节） / 同一最终树（14 项） | `85bc487f52ef5a9330ea5df0e3f34fd1c4993850c3636b1edc5f8976c23524a7` / `bc5c2de46d9584f22180a697c9200c1e1e9147e6ed1b6e9935efc45aa7841261` |
+| 接受后再指定 plate-1 为封面，OPF（1343 字节） / 树 | `e2a2c08d27c0ece24aa2eeea1b5e393465b2ec07f44ec6574719e8ca7f168f93` / `98ca3965233a8e6b2b2149273b6a819f5ea54aabf8eea758a94f0e205282a79c` |
+
+实现前须按 [B5 计划](B5_RESOURCE_PLAN.md) 补齐资产、反例和独立准入。实现后须用真实 Plan+Apply 两序与上表逐资源对照，并验证拒绝重开、重新计划、正式接受导出和历史重放。此处的人工构造输出不是产品运行结果。
+
 ## 3. 目标选择与全局约定
 
 ### 3.1 明确目标
