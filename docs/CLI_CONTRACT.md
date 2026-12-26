@@ -678,7 +678,7 @@ P1 从现有 `workspace metadata --workspace DIR --json` 取得 `rootfile`、`re
 
 `manifest.role.set` 的 params 顺序为 `bookPath,revisionId,resourceSha256,role,previous?,next?`，前三项同 P1。每个端点恰为 `{itemId,targetPath,sha256}`，精确绑定现有 item 和资源。省略 previous 明确断言原来无该角色，省略 next 表示移除；只允许 `cover-image` 省略一端，不能两端都省。`nav` 必须给两端。同一端点仍逐次核旧状态、类型、来源和 hash；合法 no-op 不写任何字节。拒绝重复声明、同角色重复操作、旧持有者不符或多义，不猜第一个。
 
-- `nav` 始终恰好一个。目标是已存在的 `application/xhtml+xml`，按最终清单读取的导航须完整，唯一 `toc`、目标与锚点通过上述门禁。普通章节不能仅凭扩展名获选；不自动改正文、目录或 spine。
+- `nav` 始终恰好一个。目标是已存在的 `application/xhtml+xml`，按最终清单读取的导航须完整且恰有一个 `toc`。`toc`、`landmarks`、`page-list` 的链接须解析到[顶层内容文档](specs/epub-3.3/original/epub.html#dfn-top-level-content-document)或其中唯一的目标片段。无论导航自身是否在 spine，按[最终 spine](specs/epub-3.3/original/epub.html#spine-inclusion-req) 核整份导航超链接指向的书内 EPUB 和外来内容文档，包括目录之外的链接；不因此要求外站或仅供渲染的嵌入资源入 spine。文件存在或 `toc` 返回 `complete` 均不足以放行，见[导航切换对照](verification/B5_NAVIGATION.md)。不自动改正文、目录或 spine。
 - `cover-image` 为零或一个。规范允许矢量图，首版新增指定只选通过本节验证的 PNG/JPEG；不得由后缀推断。存在旧 `meta name="cover"` 时仅允许与最终唯一封面 ID 一致，不静默改旧元数据。无关的合法已有矢量封面不因普通资源新增而被改写。
 - 解析完整 properties 词表和前缀，按 XML 空白分词，语义别名计入唯一性；不能可靠展开或需改写非字面角色别名时拒绝。只写直接 item 的无命名空间 `properties`。端点已有空串或纯空白属性时按非法旧值拒绝，不视为属性缺失。现有属性修改须有可证物理区间，删除原角色词本身，其他词和空白原样保留；若只剩空白则删除从属性名至结束引号的整段及紧邻其前的一个分隔空白（CRLF 作为一个换行）。添加时在非空原值末尾追加一个 ASCII 空格和角色词；属性不存在时在 `/>` 或 `>` 前插入一个空格和 `properties="角色词"`。不改其他属性、引号或子元素。重解析核完整角色集合和目标媒体，不能通过删除整个 item 来切换。
 
