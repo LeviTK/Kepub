@@ -672,6 +672,8 @@ P1 从现有 `workspace metadata --workspace DIR --json` 取得 `rootfile`、`re
 4. **生成可核字节。** 按新 `targetPath` 的 UTF-8 字节升序，在唯一 manifest 物理结束标签之前连续插入 `<item id="…" href="…" media-type="…"/>`，沿用 manifest 的 XML 前缀（有前缀时写 `<前缀:item`），无额外换行或缩进。属性值按 Go `xml.EscapeText` 转义一次，再用原编码写入。与 §2.12 的文本修改合并物理区间，一次计算净长度并拼接，重叠或重复目标拒绝。保留 BOM、声明、注释、原 item 次序、未知字段和一切目标外字节。重解析最终 OPF，核实际展开名、属性值、清单到文件的一一对应及 spine 不变，不只比字符串。
 5. **统一检查事实。** 在基线与完整最终库存上分别构建有界引用图，核所有新清单 URL、改变目标解析的旧边、最终身份与相关 URL/IDREF，不能只查改写过的值。P1 图片按验证过的无出版物链接媒体处理。P2 新选导航的全部链接、未改写 URL、外链和无 ID 节点也进入门禁；沿用结构编辑的协议拒绝、外链只分类不访问、本地文件及锚点唯一、IDREF 按字面分词规则。对新增路径或身份，基线已有指向该路径或该 OPF ID 的未解决引用即拒绝，不借新增变相修复。任何可能隐藏这些依赖的 blocked/partial 覆盖都阻断，按现有 `CertainIncoming` 的语法区分处理，不能因汇总 partial 一概拒绝已证明无关的媒体。仅在全部操作验证后统一放行，不按顺序修改基线。
 
+**重新核对生效属性。** 基线和重解析的最终 OPF 均按第 1 条核来源。新增 item 的生效属性必须恰为本次显式生成的 `id`、`href`、`media-type`，不得从 DTD 取得角色、`fallback` 或其他额外属性。移除整个 `properties` 后须证明该属性确实缺失，不能让默认值补回。对同一事实，未知来源先报 `XML_ENTITY_UNRESOLVED/3`，已知的默认来源报 `UNSUPPORTED_INPUT/3`，先于由该默认值产生的角色冲突或无效引用。不得为绕过默认值改前缀、改 DTD 或写空属性。仅有声明而未取得默认值不构成拒绝理由，见[清单属性来源对照](verification/B5_MANIFEST_ORIGINS.md)。
+
 #### P2 只切换显式角色
 
 拟新增只读 `workspace manifest --workspace DIR --json`，能力 `workspace.manifest.inspect` v1，`read_only`，仅 `workspace` 必填，无 BOOK、rootfile 或候选选择。沿 `AcceptedSnapshot` 返回 `{workspaceId,revisionId,rootfile,resourceSha256,items,limitations}`，其中 hash 指 OPF；`items` 按文档顺序列 `{id,href,bookPath,mediaType,properties,exists,sha256?}`。`properties` 为生效字符串，缺失为空串；只有快照中存在的文件才带原字节 `sha256`，取自同一已验证树。查询不授予写权限。
@@ -681,6 +683,7 @@ P1 从现有 `workspace metadata --workspace DIR --json` 取得 `rootfile`、`re
 - `nav` 始终恰好一个。目标是已存在的 `application/xhtml+xml`，按最终清单读取的导航须完整且恰有一个 `toc`。`toc`、`landmarks`、`page-list` 的链接须解析到[顶层内容文档](specs/epub-3.3/original/epub.html#dfn-top-level-content-document)或其中唯一的目标片段。无论导航自身是否在 spine，按[最终 spine](specs/epub-3.3/original/epub.html#spine-inclusion-req) 核整份导航超链接指向的书内 EPUB 和外来内容文档，包括目录之外的链接；不因此要求外站或仅供渲染的嵌入资源入 spine。文件存在或 `toc` 返回 `complete` 均不足以放行，见[导航切换对照](verification/B5_NAVIGATION.md)。不自动改正文、目录或 spine。
 - `cover-image` 为零或一个。规范允许矢量图，首版新增指定只选通过本节验证的 PNG/JPEG；不得由后缀推断。存在旧 `meta name="cover"` 时仅允许与最终唯一封面 ID 一致，不静默改旧元数据。无关的合法已有矢量封面不因普通资源新增而被改写。
 - 解析完整 properties 词表和前缀，按 XML 空白分词，语义别名计入唯一性；不能可靠展开或需改写非字面角色别名时拒绝。只写直接 item 的无命名空间 `properties`。端点已有空串或纯空白属性时按非法旧值拒绝，不视为属性缺失。现有属性修改须有可证物理区间，删除原角色词本身，其他词和空白原样保留；若只剩空白则删除从属性名至结束引号的整段及紧邻其前的一个分隔空白（CRLF 作为一个换行）。添加时在非空原值末尾追加一个 ASCII 空格和角色词；属性不存在时在 `/>` 或 `>` 前插入一个空格和 `properties="角色词"`。不改其他属性、引号或子元素。重解析核完整角色集合和目标媒体，不能通过删除整个 item 来切换。
+- 删除角色时，待删词本身必须能定位为原编码的连续字面角色词。`cover&#45;image` 与 `&role;` 即使解码为 `cover-image`，也不能借删除整条属性改写其词法，返回 `UNSUPPORTED_INPUT/3`。只读绑定的显式 `href` 可含已知内部实体，原拼写不动。合法 no-op 仍须核全部绑定和最终事实。参与选择的属性若存在，须显式且来源已知；允许缺失的属性须能证明缺失。未改写的值不要求有可写区间。
 
 #### 预算与可观察失败
 
