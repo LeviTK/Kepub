@@ -128,7 +128,7 @@ F3 至少使用公开合成的多章书，含非对称章节顺序、标题/段�
 
 后续B3维护由[PR #79](https://github.com/LeviTK/Kepub/pull/79)交付，修复显式实体属性的只读选择与确定性rejected历史真实来源绑定，#78已按原范围关闭；完整证据和发行包不随源码修复替换的边界见[B3附录](verification/B3_CORE_METADATA.md#后续修复pr-79)。当前产品基线为cdc35fe/8850ea9b，alpha.1仍指向旧217d42b。
 
-下一任务为 [B5 #48 的契约准入计划](B5_RESOURCE_PLAN.md)：先冻结输入来源、完整资源/manifest最终状态、版本与混合许可、预算、diff/history/recovery；然后按普通资源原子新增、必要properties两增量实现，全部清单满足后才关闭。用户已授权推进P0契约设计，当前未冻结、未获产品编码授权；C1章节新增/顺序在B3/B5后，B4扩展元数据仍属M2，不插队。
+下一任务为 [B5 #48 的契约准入计划](B5_RESOURCE_PLAN.md)：先冻结输入来源、完整资源/manifest最终状态、版本与混合许可、预算、diff/history/recovery；然后按普通资源原子新增、必要properties两增量实现，全部清单满足后才关闭。当前开发授权覆盖准入后的实现，P0 草案尚未冻结；C1章节新增/顺序在B3/B5后，B4扩展元数据仍属M2，不插队。
 
 ## 1. 产品定位与范围
 

@@ -39,7 +39,8 @@ started=$SECONDS
 java_major=$(java -version 2>&1 | sed -n 's/.*version "\([0-9]*\).*/\1/p' || true)
 packages=()
 if [[ ! "$java_major" =~ ^[0-9]+$ ]] || ((java_major < 17)); then
-  packages+=(openjdk-17-jre-headless)
+  # Debian 12 selects OpenJDK 17; Debian 13 selects OpenJDK 21.
+  packages+=(default-jre-headless)
 fi
 if ! command -v unzip >/dev/null; then packages+=(unzip); fi
 if ((${#packages[@]})); then
@@ -54,7 +55,7 @@ if [[ ! "$java_major" =~ ^[0-9]+$ ]] || ((java_major < 17)); then
 fi
 java -version
 # Debian supplies security updates: report the installed release, not a pinned apt patch.
-dpkg-query -W -f='${Package} ${Version}\n' openjdk-17-jre-headless 2>/dev/null || true
+dpkg-query -W -f='${Package} ${Version}\n' "openjdk-$java_major-jre-headless" 2>/dev/null || true
 echo "[java] completed in $((SECONDS-started))s"
 
 started=$SECONDS
