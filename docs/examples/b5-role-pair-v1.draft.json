@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 10,
+  "operations": [
+    {
+      "operationId": "manifest.role.set",
+      "operationVersion": 1,
+      "params": {
+        "bookPath": "EPUB/book.opf",
+        "revisionId": "initial",
+        "resourceSha256": "de2375d99a4d444bdc19de74351f1fda6d29ecf130079fb0ea898daee5589712",
+        "role": "nav",
+        "previous": {
+          "itemId": "contents",
+          "targetPath": "EPUB/nav.xhtml",
+          "sha256": "985e993d1fe529878c06aba2fb8cd4440ff587187383ae3896f78f12902a5de0"
+        },
+        "next": {
+          "itemId": "alternate",
+          "targetPath": "EPUB/text/alt.xhtml",
+          "sha256": "d0b79fb40c6166a27a2b1e4b68a7dc928f12a87afedd7a2e14947a29e0e87f2b"
+        }
+      }
+    },
+    {
+      "operationId": "manifest.role.set",
+      "operationVersion": 1,
+      "params": {
+        "bookPath": "EPUB/book.opf",
+        "revisionId": "initial",
+        "resourceSha256": "de2375d99a4d444bdc19de74351f1fda6d29ecf130079fb0ea898daee5589712",
+        "role": "cover-image",
+        "previous": {
+          "itemId": "sun",
+          "targetPath": "EPUB/images/sun.png",
+          "sha256": "1721cc702a86e2d641681be16d95f361923b10a6e43f480e028c615d354f9fb0"
+        },
+        "next": {
+          "itemId": "route",
+          "targetPath": "EPUB/images/route.png",
+          "sha256": "a03a96def7a9c4b02d529d8db0d3858e051ac8c6f424b24436a3c4d54372f8f2"
+        }
+      }
+    }
+  ]
+}
