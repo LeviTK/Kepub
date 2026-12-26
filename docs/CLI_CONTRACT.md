@@ -674,6 +674,8 @@ P1 从现有 `workspace metadata --workspace DIR --json` 取得 `rootfile`、`re
 
 **按文件核旧 URL。** 对全部新增文件，用基线中每条可确定的本地 URL 所指的 `BookPath` 与新增 `targetPath` 精确比较。按来源语法取值，路径仅解码一次；保留原拼写、query、显式空 `?` 和 fragment，但它们不区分物理文件。基线缺文件而路径命中，按 `INVALID_OPERATIONS/2` 拒绝，即使片段非空或终点仍无法验证片段。不能只查 `CertainIncoming(path, "")`，也不能靠匹配原字符串或二次解码扩大命中。没有命中仍须核覆盖和其他门禁；未解析的目标不能视为无关。见[悬空图片 URL 对照](verification/B5_INCOMING_URL.md)。
 
+**P1 旧 URL 的错误优先级。** 基线和最终引用图均构建成功后，汇总所有新增路径与基线全图的比较结果。只要有上述明确命中，就报 `INVALID_OPERATIONS/2`；没有命中但仍有无法排除的文件依赖，报 `UNSUPPORTED_INPUT/3`。例如 parser v2 的 `xhtml.src` 为 `invalid/blocked`、`target:null` 时，入链查询为空也不能排除依赖，不截掉片段或修补转义来猜目标。反之，原始查询串含非法转义不抹去已确定的本地路径。边、诊断和操作的顺序不影响错误码。此优先级仅限旧 URL 接管判断，图超限时仍报 `REFERENCE_LIMIT/1`，不使用部分结果。见[非法转义与两序对照](verification/B5_INVALID_URL.md)。
+
 **重新核对生效属性。** 基线和重解析的最终 OPF 均按第 1 条核来源。新增 item 的生效属性必须恰为本次显式生成的 `id`、`href`、`media-type`，不得从 DTD 取得角色、`fallback` 或其他额外属性。移除整个 `properties` 后须证明该属性确实缺失，不能让默认值补回。对同一事实，未知来源先报 `XML_ENTITY_UNRESOLVED/3`，已知的默认来源报 `UNSUPPORTED_INPUT/3`，先于由该默认值产生的角色冲突或无效引用。不得为绕过默认值改前缀、改 DTD 或写空属性。仅有声明而未取得默认值不构成拒绝理由，见[清单属性来源对照](verification/B5_MANIFEST_ORIGINS.md)。
 
 #### P2 只切换显式角色
