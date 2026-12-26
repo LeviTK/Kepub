@@ -190,6 +190,8 @@ Orb 的 [.agents/setup](.agents/setup) 准备 Linux amd64 Go、Java 和固定 EP
 
 ## 路线与待办
 
+查看[开发全景与长期清单](docs/DEVELOPMENT_BACKLOG.md)，按依赖跟踪各模块的交付状态、剩余验收和关联 PR／Issue。
+
 最新排期见 [最小 EPUB3 制书闭环总项 #31](https://github.com/LeviTK/Kepub/issues/31) 和 [开发方案 §0.2](docs/DEVELOPMENT_PLAN.md#02-最小制书闭环优先八域三级拆分与交付顺序)：先做正常 Unicode 新书的章节、基础样式、图片、目录、审核与正式导出，再扩展会评、复杂 CSS、旧书迁移和 GUI。八域拆成 35 个模块、128 条三级任务。以下 T/S 名称保留原范围，不再表示必须先做 T3 才能做 T4。
 
 | 阶段 | 当前状态 |
@@ -198,7 +200,7 @@ Orb 的 [.agents/setup](.agents/setup) 准备 Linux amd64 Go、Java 和固定 EP
 | T1a／T1b：编码、终端与 XML 来源 | 已验收并集成 |
 | T2：事务、编辑与修复 | 五个有限增量已集成；字体混淆资格、旧工作区重评、OPF/spine、资源维护及 NCX/SVG/CSS 等仍待完成 |
 | T3：EPUB2 → EPUB3 | 待实现；显式转换，不静默升级原书 |
-| T4：新建与维护 | 待实现；含章节／目录／资源及按标题拆章 |
+| T4：新建与维护 | 已交付最小新建和核心元数据；创建后新增资源、加章与重排、目录同步及按标题拆章仍待实现 |
 | T5：样式、系统字体与基础图片 | 待实现；不新增嵌入字体，系统字体不保证跨设备外观一致 |
 | T6：CLI 验收与发行 | 待实现；Linux 与 Apple Silicon Mac 分别验收 |
 | S2–S4：预览、交互与完整符合性 | 后置；MyGo／WKWebView 选型及边界实验不等于产品已交付 |
