@@ -672,6 +672,8 @@ P1 从现有 `workspace metadata --workspace DIR --json` 取得 `rootfile`、`re
 4. **生成可核字节。** 按新 `targetPath` 的 UTF-8 字节升序，在唯一 manifest 物理结束标签之前连续插入 `<item id="…" href="…" media-type="…"/>`，沿用 manifest 的 XML 前缀（有前缀时写 `<前缀:item`），无额外换行或缩进。属性值按 Go `xml.EscapeText` 转义一次，再用原编码写入。与 §2.12 的文本修改合并物理区间，一次计算净长度并拼接，重叠或重复目标拒绝。保留 BOM、声明、注释、原 item 次序、未知字段和一切目标外字节。重解析最终 OPF，核实际展开名、属性值、清单到文件的一一对应及 spine 不变，不只比字符串。
 5. **统一检查事实。** 在基线与完整最终库存上分别构建有界引用图，核所有新清单 URL、改变目标解析的旧边、最终身份与相关 URL/IDREF，不能只查改写过的值。P1 图片按验证过的无出版物链接媒体处理。P2 新选导航的全部链接、未改写 URL、外链和无 ID 节点也进入门禁；沿用结构编辑的协议拒绝、外链只分类不访问、本地文件及锚点唯一、IDREF 按字面分词规则。对新增路径或身份，基线已有指向该路径或该 OPF ID 的未解决引用即拒绝，不借新增变相修复。任何可能隐藏这些依赖的 blocked/partial 覆盖都阻断，按现有 `CertainIncoming` 的语法区分处理，不能因汇总 partial 一概拒绝已证明无关的媒体。仅在全部操作验证后统一放行，不按顺序修改基线。
 
+**按文件核旧 URL。** 对全部新增文件，用基线中每条可确定的本地 URL 所指的 `BookPath` 与新增 `targetPath` 精确比较。按来源语法取值，路径仅解码一次；保留原拼写、query、显式空 `?` 和 fragment，但它们不区分物理文件。基线缺文件而路径命中，按 `INVALID_OPERATIONS/2` 拒绝，即使片段非空或终点仍无法验证片段。不能只查 `CertainIncoming(path, "")`，也不能靠匹配原字符串或二次解码扩大命中。没有命中仍须核覆盖和其他门禁；未解析的目标不能视为无关。见[悬空图片 URL 对照](verification/B5_INCOMING_URL.md)。
+
 **重新核对生效属性。** 基线和重解析的最终 OPF 均按第 1 条核来源。新增 item 的生效属性必须恰为本次显式生成的 `id`、`href`、`media-type`，不得从 DTD 取得角色、`fallback` 或其他额外属性。移除整个 `properties` 后须证明该属性确实缺失，不能让默认值补回。对同一事实，未知来源先报 `XML_ENTITY_UNRESOLVED/3`，已知的默认来源报 `UNSUPPORTED_INPUT/3`，先于由该默认值产生的角色冲突或无效引用。不得为绕过默认值改前缀、改 DTD 或写空属性。仅有声明而未取得默认值不构成拒绝理由，见[清单属性来源对照](verification/B5_MANIFEST_ORIGINS.md)。
 
 #### P2 只切换显式角色
