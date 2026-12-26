@@ -1,0 +1,6 @@
+body { font-family: serif; writing-mode: horizontal-tb; line-height: 1.6; }
+p { text-indent: 2em; }
+blockquote { margin: 1em; padding-left: 1em; border-left: 0.2em solid; }
+blockquote p { text-indent: 0; }
+figure { margin: 1em 0; text-align: center; }
+img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
