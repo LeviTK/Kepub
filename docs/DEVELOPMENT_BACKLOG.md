@@ -2,14 +2,14 @@
 
 **先让一本已经创建的书能安全加章、加图、调整阅读顺序，再做复杂排版和桌面界面。** 主线能一次生成 1–64 章、编辑已有内容并正式导出。[B5 #48](https://github.com/LeviTK/Kepub/issues/48) 的[契约草案](CLI_CONTRACT.md#213-b5-资源新增与清单角色p0-草案)提出先把图片和 OPF 清单一起提交、一起回滚，再单独切换封面和导航角色。下一步核定预算、补齐正反样例和独立审查，同时准备 [F1 #64](https://github.com/LeviTK/Kepub/issues/64) 的公开样书。B5 尚未冻结或交付代码。
 
-盘点日期：2026-12-26（台北）。本地 `main`、`origin/main` 和 GitHub [主线快照](https://github.com/LeviTK/Kepub/commit/8fc21c368751ddab9b1271cd2c7e6e74f5b6b65e) 一致，tree `34239a78db536556b00c32acbefc461a037aad68`。下文按 [开发方案 §0.2](DEVELOPMENT_PLAN.md#02-最小制书闭环优先八域三级拆分与交付顺序) 编号；例如 C1 指章节维护，不是早期同名的 CLI 诊断批次。本文用于排期和查证，不改变[操作契约](CLI_CONTRACT.md)或授权范围。
+盘点日期：2026-12-27（台北），截至 [#82 合并后的主线快照](https://github.com/LeviTK/Kepub/commit/5b919936d88e4cab88a8ccd66bfbe70039adbd6b)，tree `0a831a40d56b502611dcea578147cf3cf2681874`。下文按 [开发方案 §0.2](DEVELOPMENT_PLAN.md#02-最小制书闭环优先八域三级拆分与交付顺序) 编号；例如 C1 指章节维护，不是早期同名的 CLI 诊断批次。本文用于排期和查证，不改变[操作契约](CLI_CONTRACT.md)或授权范围。
 
 ## 49 条开放 Issue 中，32 条是未结模块
 
 | GitHub 记录 | 总数 | 已处理 | 待处理 |
 | --- | ---: | --- | --- |
 | [Issue](https://github.com/LeviTK/Kepub/issues?q=is%3Aissue) | 62 | 13 已关闭：9 项基础修复、B1–B3、1 项 B3 回归 | 49 开放：32 模块、9 个路线及领域父项、8 个跨域跟踪项 |
-| [PR](https://github.com/LeviTK/Kepub/pulls?q=is%3Apr) | 18 | 7 已合并，10 关闭未单独合并，提交已集成 | 1 开放：CI 优化 #80，无开放产品 PR |
+| [PR](https://github.com/LeviTK/Kepub/pulls?q=is%3Apr) | 20 | 9 已合并，10 关闭未单独合并，提交已集成 | 1 开放：环境修复与 B5 草案 #81 |
 | [制书路线 #31](https://github.com/LeviTK/Kepub/issues/31) 下的模块 | 35 | 3 个已验收关闭，11 条三级任务已勾选 | 32 个仍开放，117 条三级任务未勾选 |
 
 第三行是 Issue 的子集。128 条三级任务只统计 #40–#74 正文中的模块编号清单。**未勾选不代表零实现，勾选比例也不代表工期进度。** 例如 F1 已有无图片、单层目录的首增量证据，完整样书仍缺。M0 与 M1 合计 14 个模块，剩 11 个；M1 单独剩 10 个。
@@ -35,7 +35,7 @@
 | [出版物](../internal/publication/)、[引用](../internal/references/)、[修复](../internal/fix/) | 解析 OPF、XML 来源和引用；已有提案、诊断差异及两条原生修复 | 提取完整不授予写权限。CSS、脚本等未知依赖不能当作无引用；完整 T2 仍欠字体混淆资格、旧工作区重评及 OPF、NCX、SVG、CSS 等联动 |
 | [生命周期](../internal/workspace/lifecycle.go)、[恢复](../internal/workspace/checkpoint.go) | 候选、实际差异、拒绝、接受、来源重算、检查点和恢复 | `AcceptedSnapshot` 已复用本次验证结果，仍复制并核验整书。版本链尚未按内容去重 |
 
-源码与发行包分开看。[Linux amd64 预发行 v0.1.0-alpha.1](https://github.com/LeviTK/Kepub/releases/tag/v0.1.0-alpha.1) 指向 [PR #76 的合并提交](https://github.com/LeviTK/Kepub/commit/217d42b46798f9039d8df3cd2e8bdc0fe0005b16)，不含 [#79 的修复](https://github.com/LeviTK/Kepub/pull/79)。当前没有稳定版或 Mac 发行包。主线相对 [#79 合并点](https://github.com/LeviTK/Kepub/commit/cdc35feb5330564ab25f7da085578f439b1404b0) 仅增加文档和规则配置。
+源码与发行包分开看。[Linux amd64 预发行 v0.1.0-alpha.1](https://github.com/LeviTK/Kepub/releases/tag/v0.1.0-alpha.1) 指向 [PR #76 的合并提交](https://github.com/LeviTK/Kepub/commit/217d42b46798f9039d8df3cd2e8bdc0fe0005b16)，不含 [#79 的修复](https://github.com/LeviTK/Kepub/pull/79)。当前没有稳定版或 Mac 发行包。主线相对 [#79 合并点](https://github.com/LeviTK/Kepub/commit/cdc35feb5330564ab25f7da085578f439b1404b0) 增加了文档、规则配置与 CI 分流脚本和测试，未改变 Go 产品。
 
 ## 核心优先：用同一本书验收 M0 和 M1
 
@@ -57,7 +57,7 @@
 
 | [B5 准入计划](B5_RESOURCE_PLAN.md) | 要交付的结果 | 进入下一步的条件 |
 | --- | --- | --- |
-| P0 契约设计，当前步骤 | 确定输入字节如何冻结、路径与清单身份、媒体与引用范围、新操作版本及混用规则、预算和错误、差异和历史重算 | 比较内联数据与不可变输入资产的持久化成本；冻结样例及反例，独立审查和父验收后另获编码授权 |
+| P0 契约设计，当前步骤 | 确定输入字节如何冻结、路径与清单身份、媒体与引用范围、新操作版本及混用规则、预算和错误、差异和历史重算 | 比较内联数据与不可变输入资产的持久化成本；冻结样例及反例，独立审查和父验收通过后进入 P1 |
 | P1 普通资源，B5.1 与 B5.3 | 新文件、必要目录和 manifest 条目同一事务生效。计划后外部文件变化不能悄悄改变结果 | 拒绝后重开无孤立文件；同名、路径别名、超限、陈旧输入和部分写入均有对照；不误删外来文件。接受、导出、重开逐项核字节 |
 | P2 必要属性，B5.2 | 验证 nav、cover-image 等声明的唯一性、切换和资源一致性 | 重复、冲突及合法替换均有证据；属性通过不代替 C2 的目录生成或 E3 的图片制作 |
 
@@ -123,11 +123,12 @@
 
 另有未独立编号的计划能力：全局工作区注册表、预览服务与生产 Agent 接入。按实际需求另定契约，不能把原型或 `planned` 计入已交付。旧批次的 [T2 五项增量](verification/T2_MULTI_OPERATION.md)、T3 转换、T4 新建维护、T5 排版和 T6 完整 CLI 仍按开发方案 §11.7 的原范围核收，不另加到 35 个模块上。
 
-## 18 个 PR 的去向
+## 20 个 PR 的去向
 
 | 状态 | PR | 结果和剩余工作 |
 | --- | --- | --- |
-| 开放 | [#80](https://github.com/LeviTK/Kepub/pull/80) | 仅优化说明类 PR 的 CI。[精确 head 全套检查](https://github.com/LeviTK/Kepub/actions/runs/38677846522)成功，说明快路径本次跳过。尚未合并；若合并，仍需真实纯说明 PR、混合变更、分类脚本变更和基线变动验证。现行流程不变 |
+| 开放 | [#81](https://github.com/LeviTK/Kepub/pull/81) | Debian 13 初始化修复、B5 草案与本清单。同步主线后需按新提交重新验证和审查；不计 B5 实现 |
+| 已合并 | [#80](https://github.com/LeviTK/Kepub/pull/80)、[#82](https://github.com/LeviTK/Kepub/pull/82) | [首次安装](https://github.com/LeviTK/Kepub/actions/runs/38677846522)运行全套；[纯 README 修订](https://github.com/LeviTK/Kepub/actions/runs/51975627978)走文档检查，`product_tests=not_run`。混合改动、后续修改分类器和基线变动须另验 |
 | 已合并 | [#16](https://github.com/LeviTK/Kepub/pull/16)、[#27](https://github.com/LeviTK/Kepub/pull/27) | 持久化预算及整组修复。#16–#26 的 head 均为 #27 合并提交的祖先，不能重复计交付 |
 | 关闭未单独合并 | [#17](https://github.com/LeviTK/Kepub/pull/17)、[#18](https://github.com/LeviTK/Kepub/pull/18)、[#19](https://github.com/LeviTK/Kepub/pull/19)、[#20](https://github.com/LeviTK/Kepub/pull/20) | ZIP 库存、替换预算、IDREF、文件资格，由 #27 集成 |
 | 关闭未单独合并 | [#21](https://github.com/LeviTK/Kepub/pull/21)、[#22](https://github.com/LeviTK/Kepub/pull/22)、[#23](https://github.com/LeviTK/Kepub/pull/23)、[#24](https://github.com/LeviTK/Kepub/pull/24) | I/O、引用图、终端安全、manifest 索引，由 #27 集成 |

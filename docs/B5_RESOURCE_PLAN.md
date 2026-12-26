@@ -1,6 +1,6 @@
 # 下一任务：B5 资源新增与 OPF 清单原子维护
 
-状态：**已起草 [CLI §2.13](CLI_CONTRACT.md#213-b5-资源新增与清单角色p0-草案)，未冻结、未编码。** 所属 [B5 #48](https://github.com/LeviTK/Kepub/issues/48)，父项#33；原B5.1–B5.3清单完整保留。此计划不提前注册available能力、不扩旧schema、不关闭Issue。用户已授权推进P0契约设计，产品编码仍须准入通过后另获授权。
+状态：**已起草 [CLI §2.13](CLI_CONTRACT.md#213-b5-资源新增与清单角色p0-草案)，未冻结、未编码。** 所属 [B5 #48](https://github.com/LeviTK/Kepub/issues/48)，父项#33；原B5.1–B5.3清单完整保留。此计划不提前注册available能力、不扩旧schema、不关闭Issue。当前开发授权覆盖准入后的实现；草案入库不代表通过准入。
 
 ## 目标、依赖与非目标
 
@@ -26,8 +26,10 @@ P0退出：六项均确定、规范资产满足当前流程、公开非对称fix
 - [x] 给出版本、输入来源取舍、最终库存、字节保真、持久化和恢复草案。提供[图文混合请求](examples/b5-resource-add-v1.draft.json)及两序摘要、完整树和封面预期。
 - [ ] 核定资产。已对照 [EPUB 3.3](specs/epub-3.3/original/epub.html) §§3.2、4.2.3、5.6.1–2、7、D.6.1/3（SHA-256 `f927cf3182598c552037445837b73faee346f97d4a396059440830e49e737d99`）。按[外部依赖表](specs/epub-3.3/external-dependencies.json)逐项判定 PNG、JPEG/JFIF、URL 等适用版本、存档与许可；仅有外链不算冻结。
 - [ ] 补齐 JPEG、两张合法图片争同一角色、导航切换、旧封面依赖、三编码带前缀 OPF、默认属性、悬空引用和非法端点的公开正反样例。核对读入口、diff 和错误优先级，含无变化、跨操作陈旧绑定和实际候选漂移。
+- [ ] 证明新增路径不会接管旧 CSS 引用。用外部样式表中的 `url(hidden.png)` 和 `image-set("hidden.png" 1x)` 分别指向同一缺失文件，另配不相关路径正控。[现有 CSS 用例](../internal/references/css_test.go)中后者没有边，`css.url`、`css.import` 仍可为 `complete`。冻结前须说明 B5 如何识别或阻断未覆盖语法，不得单凭 `CertainIncoming` 放行或改变旧解析器的重放结果。
+- [ ] 验证恢复时的文件归属。分别在新增目录注入外来文件、用同名文件替换本次新增项，再中断并重开；核对外来字节保留、恢复记录可追溯及 accepted 未推进。正常中断对照须无孤立文件。[现有恢复路径](../internal/workspace/checkpoint.go)会对 `restoreOld` 整树清理，B5 须先证明清理范围安全。
 - [ ] 在硬隔离下核像素上限、解码工作量、最大 OPF 与多操作组合，以及计划可存但执行记录超限的边界。无数据前不冻结像素数。
-- [ ] 固定完整文档、样例和证据身份，独立审查及父核收后再申请 P1 编码。P2 保留单独验收，不以 P1 代替。
+- [ ] 固定完整文档、样例和证据身份，独立审查及父核收通过后再进入 P1 编码。P2 保留单独验收，不以 P1 代替。
 
 ### 设计探针：检查器接受了截断 PNG
 
@@ -42,7 +44,7 @@ P0退出：六项均确定、规范资产满足当前流程、公开非对称fix
 
 本次十个 CASE 依次为 `add alias badheader cover duplicate-cover duplicate-id duplicate-nav false-type missing-nav truncated`。按该顺序对相对文件名运行 `sha256sum CASE1.epub … CASE10.epub | sha256sum` 得 `1a8436808b04c824f10cd7dcf545a94c741a0a6ab866e0c43647e24e9a70a9c4`，同法对 `.log` 合并输出得 `f90686eb82566ba253eef42d342ad3d1571a50a0fc834e6b9b81c6cf7ca45269`。ZIP 时间等封装细节不作为跨运行期望，重建时按 §2.13 核条目字节和树摘要。以上仅为作者探索，未替代公开固定夹具、独立审查或产品验收。
 
-## 后续实现增量（须另获编码授权）
+## 后续实现增量（须先通过准入）
 
 - **P1 / B5.1 + B5.3**：首版允许族的普通资源＋manifest条目原子新增；打通Plan/Apply/diff/Reject/history/recovery/正式Accept/Export/reopen。未实现B5.2时Issue保持开放。
 - **P2 / B5.2**：按独立冻结规则处理nav/cover-image等必要属性、重复/切换/一致性。所有B5清单满足后才能关闭#48。
