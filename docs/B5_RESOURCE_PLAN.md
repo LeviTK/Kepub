@@ -27,8 +27,9 @@ P0退出：六项均确定、规范资产满足当前流程、公开非对称fix
 - [x] 提供[双图新增与封面切换对照](verification/B5_IMAGE_ROLES.md)。列出 PNG/JPEG 两序、双封面及旧声明冲突的完整树预期和检查器结果；尚未执行产品操作。
 - [x] 提供[导航切换对照](verification/B5_NAVIGATION.md)。三编码带前缀 OPF 的起止树、目录内外断链和 spine 资格分别核对。仅完成样例与只读实验，不代表已能切换导航。
 - [x] 提供[默认属性与悬空 IDREF 对照](verification/B5_MANIFEST_ORIGINS.md)。区分角色删除后默认值恢复、新 item 获得未请求的属性、原 `fallback` 被新增 ID 接管，以及只读选择和实际改写的差别。仅核样例与草案。
+- [x] 提供[悬空图片 URL 对照](verification/B5_INCOMING_URL.md)。核 XHTML 中片段、空查询、百分号别名和不相关路径，区分文件级入链和精确片段查询。尚未覆盖 CSS 或执行 B5 写入。
 - [ ] 核定资产。已对照 [EPUB 3.3](specs/epub-3.3/original/epub.html) §§3.2、4.2.3、5.6.1–2、7、D.6.1/3（SHA-256 `f927cf3182598c552037445837b73faee346f97d4a396059440830e49e737d99`）。按[外部依赖表](specs/epub-3.3/external-dependencies.json)逐项判定 PNG、JPEG/JFIF、URL 等适用版本、存档与许可；仅有外链不算冻结。
-- [ ] 补齐悬空 URL 和非法端点的公开正反样例。核对读入口、diff 和多故障错误优先级，含无变化、跨操作陈旧绑定和实际候选漂移。
+- [ ] 补齐非法端点的公开正反样例。核对读入口、diff 和多故障错误优先级，含无变化、跨操作陈旧绑定和实际候选漂移。
 - [ ] 证明新增路径不会接管旧 CSS 引用。用外部样式表中的 `url(hidden.png)` 和 `image-set("hidden.png" 1x)` 分别指向同一缺失文件，另配不相关路径正控。[现有 CSS 用例](../internal/references/css_test.go)中后者没有边，`css.url`、`css.import` 仍可为 `complete`。冻结前须说明 B5 如何识别或阻断未覆盖语法，不得单凭 `CertainIncoming` 放行或改变旧解析器的重放结果。
 - [ ] 验证恢复时的文件归属。[旧版中断对照](verification/B5_RECOVERY.md)已覆盖外来同目录文件、异内容及同内容替换、旧候选移走和基线重新发布。冻结前须给出 B5 归属依据和重试规则，分别证明外来字节保留、恢复记录可追溯、accepted 未推进，以及正常中断无孤立文件。不能用旧版整树回滚结果勾选此项。
 - [ ] 在硬隔离下核像素上限、解码工作量、最大 OPF 与多操作组合，以及计划可存但执行记录超限的边界。无数据前不冻结像素数。
