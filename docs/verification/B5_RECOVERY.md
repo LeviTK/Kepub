@@ -2,7 +2,7 @@
 
 **仅在执行恢复时检查文件归属已经太晚。** 在 24 个有外来文件的 schema 8 样本中，16 个在首次打开时失去了这些文件，其中 12 个连失败记录也没有列出它们。已接受版本始终是 `initial`。这是现有整树回滚的边界，不能把它当作 [B5 草案](../CLI_CONTRACT.md#213-b5-资源新增与清单角色p0-草案) 的清理许可。
 
-[Open](../../internal/workspace/workspace.go) 先完成已发布的恢复决定，再清理 staging，最后才恢复活动执行。[recoverRestore](../../internal/workspace/checkpoint.go) 核验恢复后的树，随后整树移除 `restore-old`。没有已发布的恢复日志时，[execution](../../internal/workspace/edit.go) 对缺结果的 `running` 先记录实际差异再回滚。有日志时，它看到的可能已是基线。失败记录的空差异不能证明旧候选上从未出现别的文件。
+[Open](../../internal/workspace/workspace.go) 先完成已发布的恢复决定，再清理 staging，最后才恢复活动执行。[recoverRestore](../../internal/workspace/checkpoint.go) 核验恢复后的树，随后整树移除 `restore-old`。没有已发布的恢复日志时，[execution](../../internal/workspace/edit.go) 对缺结果的 `running` 先在内存中计算实际差异，回滚成功后才写入失败记录。有日志时，它看到的可能已是基线。失败记录的空差异不能证明旧候选上从未出现别的文件。
 
 ## 只在一次性副本上重建
 
