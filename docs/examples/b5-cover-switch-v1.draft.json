@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 10,
+  "operations": [
+    {
+      "operationId": "manifest.role.set",
+      "operationVersion": 1,
+      "params": {
+        "bookPath": "EPUB/package.opf",
+        "revisionId": "initial",
+        "resourceSha256": "00618a499c4fc89cbbda6a11970e67a3bf026c5e39b770e2a26ed8d7a82c99a8",
+        "role": "cover-image",
+        "previous": {
+          "itemId": "plate-1",
+          "targetPath": "EPUB/images/图&1.png",
+          "sha256": "6c54d5b23a761aa92da26a45323650a806dee032e1670974e7d48bb0d3c2832a"
+        },
+        "next": {
+          "itemId": "tone",
+          "targetPath": "EPUB/images/tone.jpg",
+          "sha256": "b482fc9268a16042749762835b44b8650f2ea61f4313a3e93423b6f83e2cbc1a"
+        }
+      }
+    }
+  ]
+}
