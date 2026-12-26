@@ -182,7 +182,12 @@ go test -race -count=1 -timeout=30m ./...
 go vet ./...
 ```
 
-[GitHub Actions](.github/workflows/ci.yml) 保留 PR 自动检查；main push／合并不自动跑全套，按[开发流程](docs/DEVELOPMENT_WORKFLOW.md)评估后，必要时手动触发并填写理由。CI 验证精确提交，依序执行普通／race／vet及普通／race CLI 构建，保存 14 天日志。**评估无需重复不等于新跑 PASS；没有 checks、SKIP 或工具错误均不算通过。** Linux CI 不执行私有原书；缺 checker 的结果不能替代正式验证。现有 Actions 的 Node／setup-java 弃用警告仍待维护，不影响上述固定运行的成功结论。
+[GitHub Actions](.github/workflows/ci.yml) 对每个 PR 的准确 head 执行同名必需检查。判断检查范围时，请先看日志中的 `mode`：
+
+- `full`：依序执行普通测试、race 测试、vet 和普通／race CLI 构建。代码、契约、计划、配置和混合改动均走此路径。
+- `docs`：仅当基线分类器确认全部改动都是新增或修改 `README.md` 或 `docs/research/` 下的普通非可执行 Markdown 文件（不含 `AGENTS.md`）时才可使用。检查分流规则、文档格式和本地链接。**`product_tests=not_run` 表示未运行产品测试，即使检查为绿色。**
+
+CI 产物保留 14 天。main 推送或合并后按[开发流程](docs/DEVELOPMENT_WORKFLOW.md)评估是否需要手动触发全套检查，触发时填写理由。复用证据不算重跑；缺少检查、跳过或工具错误都不算通过。Linux CI 不执行私有原书；缺 checker 的结果不能替代正式验证。现有 Actions 的 Node／setup-java 弃用警告仍待维护，不影响上述固定运行的成功结论。
 
 Orb 的 [.agents/setup](.agents/setup) 准备 Linux amd64 Go、Java 和固定 EPUBCheck；[.agents/resume](.agents/resume) 只做快速恢复检查。SDK 实验有独立锁文件／运行时，根目录 Go 套件不覆盖它；须在 `experiments/amp-sdk` 单独执行 `npm run check` 和 `npm test`。
 
