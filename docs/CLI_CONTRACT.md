@@ -682,7 +682,21 @@ P1 从现有 `workspace metadata --workspace DIR --json` 取得 `rootfile`、`re
 
 拟新增只读 `workspace manifest --workspace DIR --json`，能力 `workspace.manifest.inspect` v1，`read_only`，仅 `workspace` 必填，无 BOOK、rootfile 或候选选择。沿 `AcceptedSnapshot` 返回 `{workspaceId,revisionId,rootfile,resourceSha256,items,limitations}`，其中 hash 指 OPF；`items` 按文档顺序列 `{id,href,bookPath,mediaType,properties,exists,sha256?}`。`properties` 为生效字符串，缺失为空串；只有快照中存在的文件才带原字节 `sha256`，取自同一已验证树。查询不授予写权限。
 
+**读绑定。** 即使有待审任务，仍只读当前 accepted。沿用 `inspect --section manifest` 的清单顺序和 XML 解码后的 `href`，不返回 `attributes`。从同一快照的普通文件库存取 `exists` 和 `sha256`；缺文件或目标为目录时 `exists:false`，省略摘要，不把目标当作空文件。读取、预算和快照核验失败须传播，不能伪装成缺文件。操作从同一份结果取 `rootfile` 作为 `bookPath`，取 `id,bookPath,sha256` 作为 `itemId,targetPath,sha256`，不把 `href` 当路径，也不从候选或另一次查询补摘要。
+
 `manifest.role.set` 的 params 顺序为 `bookPath,revisionId,resourceSha256,role,previous?,next?`，前三项同 P1。每个端点恰为 `{itemId,targetPath,sha256}`，精确绑定现有 item 和资源。省略 previous 明确断言原来无该角色，省略 next 表示移除；只允许 `cover-image` 省略一端，不能两端都省。`nav` 必须给两端。同一端点仍逐次核旧状态、类型、来源和 hash；合法 no-op 不写任何字节。拒绝重复声明、同角色重复操作、旧持有者不符或多义，不猜第一个。
+
+**Plan 的绑定顺序。** 对可编辑、可确定来源和清单事实的基线，每一步核整组操作，通过后才进入下一步。不得按请求顺序让第一项先改 OPF，或用一项的成功替代另一项的校验。下表只排请求及绑定错误，不代替来源、预算、最终图和生命周期门禁。
+
+| 顺序 | 本步拒绝条件 | code / exit |
+| --- | --- | --- |
+| 1. 请求 | 形状、组合或端点数量非法，含重复角色、摘要非 64 位小写十六进制、`revisionId` 既非 `initial` 又非 32 位小写十六进制 | `INVALID_OPERATIONS/2` |
+| 2. 包路径 | 任一 `bookPath` 不等于选定 rootfile | `INVALID_OPERATIONS/2` |
+| 3. 包版本 | 任一 `revisionId` 或 `resourceSha256` 与冻结基线不符 | `INPUT_DRIFT/4` |
+| 4. 角色与目标 | 原持有者集合与 `previous` 断言不符；任一端点的 ID 未唯一选中直接 item，解析所得路径与 `targetPath` 不完全相同、未指向普通文件或声明媒体与角色不相容 | `INVALID_OPERATIONS/2` |
+| 5. 目标字节 | 任一端点的 `sha256` 与该文件原字节不符，包括同一 item 同时作两端时仅一端不符 | `INPUT_DRIFT/4` |
+
+`targetPath` 是原样 BookPath，不能再 URL 解码或按碰撞键匹配。只有绑定全部通过后才能将同一 item 的两端视为 no-op；两份文件摘要相同不合并 item。见[双角色绑定与漂移对照](verification/B5_ROLE_BINDINGS.md)。
 
 - `nav` 始终恰好一个。目标是已存在的 `application/xhtml+xml`，按最终清单读取的导航须完整且恰有一个 `toc`。`toc`、`landmarks`、`page-list` 的链接须解析到[顶层内容文档](specs/epub-3.3/original/epub.html#dfn-top-level-content-document)或其中唯一的目标片段。无论导航自身是否在 spine，按[最终 spine](specs/epub-3.3/original/epub.html#spine-inclusion-req) 核整份导航超链接指向的书内 EPUB 和外来内容文档，包括目录之外的链接；不因此要求外站或仅供渲染的嵌入资源入 spine。文件存在或 `toc` 返回 `complete` 均不足以放行，见[导航切换对照](verification/B5_NAVIGATION.md)。不自动改正文、目录或 spine。
 - `cover-image` 为零或一个。规范允许矢量图，首版新增指定只选通过本节验证的 PNG/JPEG；不得由后缀推断。存在旧 `meta name="cover"` 时仅允许与最终唯一封面 ID 一致，不静默改旧元数据。无关的合法已有矢量封面不因普通资源新增而被改写。
@@ -706,6 +720,7 @@ P1 从现有 `workspace metadata --workspace DIR --json` 取得 `rootfile`、`re
 - Plan 保存完整规范操作和经排序去重的 `writeSet`，包括新目录、新文件及实际变化的旧文件。目录是 `directory` 条目，不是零字节文件；不为已存在的父目录出写入项。先核库存、输入和计划记录大小。Apply 在消费计划或发布 active 前重新派生并预检 checkpoint、启动、成功和标准中断记录；单个计划可存不代表执行记录可存。不得信任用户报告、内部计划或自洽摘要来跳过重推。
 - 仅在受控候选中创建缺失目录和文件，逐级无链接、原子不覆盖；已有编辑目标仍按旧字节绑定。按完整预期树与实际树核条目种类、大小、哈希及路径集合。`task diff` 显示目录和文件 `added`、实际变化的 OPF `modified`。`operations[]` 保留原索引，新增操作 `oldValue` 为空串，`plannedValue/newValue` 分别为计划/实测图片 SHA-256；角色操作两值为计划/实测持有者 ID，`oldValue` 为旧 ID，无持有者用空串。
 - 仅这两种新操作附 `manifest:{role?,items}`，`role` 仅 P2 有。P1 列新增项；P2 按 previous、next 顺序列端点，去重且略去未提供端。每项 `{planned,actual}` 分别按最终计划和实际候选列 `{id,href,bookPath,mediaType,properties,size,sha256}`，`href` 为 XML 解码值，`size` 为文件字节数。按绑定 ID 查实际 item，重新解析 href 并读取目标。目标丢失或不可判读时相应 `actual:null`；任一端点不可判读或角色多义时 `newValue:null` 并给 `unavailable`，不得回显计划值。安全漂移可查看及拒绝，不可接受。
+- P2 从同一安全候选快照核整份清单的实际持有者，不能只在两个端点里找。所列端点均可判读且能确认没有持有者时 `newValue:""`（即使缺 `nav` 不合法），不同于无法确定时的 `null`。不可判读或多义只影响依赖该事实的操作，保留能读的端点和另一角色的实测结果。即使 ID 没变，路径或内容变化仍按实列出；整树与执行不符时 `matchesExecution:false`，不能沿用旧批准。取消、I/O 和预算失败不得降为部分观测。
 - 失败不让半本书可接受。写前持久化已验证 checkpoint 和执行意图；登记后中断只恢复，不重跑操作。回滚前核真实基线、执行归属及实际库存；只清理本次可证明拥有的新增文件、空目录和临时项。既有持久 restore/settlement 决定按原次序完成，不能因取消丢决定。
 - **B5 清理前须核实文件归属**，包括仍在原位的候选和已移走的旧候选。发布了正确的基线副本，不授权删除旧候选；路径、长度和摘要全同也不足以排除同名替换。每次恢复都须在不可逆清理前检查。无法判定时保留现场和日志，返回 `RECOVERY_REQUIRED/4`，不得推进 accepted，也不得在下次打开时按普通 staging 残留清除。旧版本仍按原规则恢复。[中断对照](verification/B5_RECOVERY.md)只说明旧路径的边界；新版本如何证明归属并让正常中断自动收尾，仍待准入。故障注入不等于断电验证。
 - 差异、接受、拒绝、结算、历史状态、恢复和重开均从计划自己的真实 revision、OPF 和内联内容重推，不以当前 accepted 替代旧基线。拒绝不推进版本；接受与正式导出分别使用固定 EPUBCheck 5.3.0。导出仅取 accepted，独立核完整 ZIP 库存及非目标字节。草稿、跳过、缺工具均不算正式通过。
